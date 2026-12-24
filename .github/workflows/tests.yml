@@ -7,8 +7,8 @@ on:
     tags:
       - '**'
 env:
-  DIR_TESTS: /tmp/tests-back-to-the-film
-  REP_TESTS: https://git.sourcecraft.dev/practicum/tests-back-to-the-film.git
+  DIR_TESTS: /tmp/tests-migrate-db
+  REP_TESTS: https://git.sourcecraft.dev/practicum/tests-migrate-db.git
 jobs:
   test_backend:
     runs-on: ubuntu-latest
@@ -20,7 +20,7 @@ jobs:
       with:
         node-version: '22.23.5'
     - name: Get testing lib
-      run: git clone --branch sprint-15-mongo-v1 --depth 1 "$REP_TESTS" "$DIR_TESTS" && git -C "$DIR_TESTS" log -1 --oneline
+      run: git clone --depth 1 "$REP_TESTS" "$DIR_TESTS" && git -C "$DIR_TESTS" log -1 --oneline
     - name: Run tests
       run: bash "$DIR_TESTS/bin/backend.sh"
   test_endpoints:
@@ -33,7 +33,7 @@ jobs:
       with:
         node-version: '22.23.5'
     - name: Get testing lib
-      run: git clone --branch sprint-15-mongo-v1 --depth 1 "$REP_TESTS" "$DIR_TESTS" && git -C "$DIR_TESTS" log -1 --oneline
+      run: git clone --depth 1 "$REP_TESTS" "$DIR_TESTS" && git -C "$DIR_TESTS" log -1 --oneline
     - name: Start project
       run: bash "$DIR_TESTS/bin/start_project.sh"
     - name: Run tests

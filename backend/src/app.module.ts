@@ -9,8 +9,7 @@ import { FilmsController } from './films/films.controller';
 import { FilmsService } from './films/films.service';
 import { OrderController } from './order/order.controller';
 import { OrderService } from './order/order.service';
-import { databaseProvider } from './repository/database.provider';
-import { FilmsRepository } from './repository/films.repository';
+import { AppRepositoryModule } from './repository/app.repository.module';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 
 @Module({
@@ -23,13 +22,12 @@ import { HttpExceptionFilter } from './common/http-exception.filter';
       rootPath: path.join(__dirname, '..', 'public'),
       exclude: ['/(.*)'],
     }),
+    AppRepositoryModule,
   ],
   controllers: [FilmsController, OrderController],
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     configProvider,
-    databaseProvider,
-    FilmsRepository,
     FilmsService,
     OrderService,
   ],
