@@ -8,14 +8,21 @@ export const configProvider = {
   useFactory: (configService: ConfigService): AppConfig => ({
     port: Number(configService.get<string>('PORT', '3000')),
     database: {
-      driver: configService.get<string>('DATABASE_DRIVER', 'mongodb'),
-      url: configService.get<string>(
-        'DATABASE_URL',
-        'mongodb://localhost:27017/prac',
-      ),
+      driver: getDatabaseDriver(configService),
+      url: configService.getOrThrow<string>('DATABASE_URL'),
+      username: configService.getOrThrow<string>('DATABASE_USERNAME'),
+      password: configService.getOrThrow<string>('DATABASE_PASSWORD'),
     },
   }),
 };
+
+function getDatabaseDriver(configService: ConfigService): 'postgres' {
+  const driver = configService.getOrThrow<string>('DATABASE_DRIVER');
+  if (driver !== 'postgres') {
+    throw new Error(`Драйвер СУБД ${driver} не поддерживается`);
+  }
+  return driver;
+}
 
 export interface AppConfig {
   port: number;
@@ -23,6 +30,8 @@ export interface AppConfig {
 }
 
 export interface AppConfigDatabase {
-  driver: string;
+  driver: 'postgres';
   url: string;
+  username: string;
+  password: string;
 }
