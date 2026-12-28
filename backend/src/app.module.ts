@@ -11,6 +11,7 @@ import { OrderController } from './order/order.controller';
 import { OrderService } from './order/order.service';
 import { AppRepositoryModule } from './repository/app.repository.module';
 import { HttpExceptionFilter } from './common/http-exception.filter';
+import { loggerProvider } from './logger/logger.provider';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { HttpExceptionFilter } from './common/http-exception.filter';
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     configProvider,
+    loggerProvider,
     FilmsService,
     OrderService,
   ],

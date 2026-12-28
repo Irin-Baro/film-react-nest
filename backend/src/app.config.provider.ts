@@ -2,11 +2,16 @@ import { ConfigService } from '@nestjs/config';
 
 export const CONFIG = 'CONFIG';
 
+const loggerTypes = ['dev', 'json', 'tskv'] as const;
+
+export type LoggerType = (typeof loggerTypes)[number];
+
 export const configProvider = {
   provide: CONFIG,
   inject: [ConfigService],
   useFactory: (configService: ConfigService): AppConfig => ({
     port: Number(configService.get<string>('PORT', '3000')),
+    logger: getLoggerType(configService),
     database: {
       driver: getDatabaseDriver(configService),
       url: configService.getOrThrow<string>('DATABASE_URL'),
@@ -24,8 +29,18 @@ function getDatabaseDriver(configService: ConfigService): 'postgres' {
   return driver;
 }
 
+function getLoggerType(configService: ConfigService): LoggerType {
+  const value = configService.get<string>('LOGGER', 'dev');
+  const loggerType = loggerTypes.find((type) => type === value);
+  if (!loggerType) {
+    throw new Error(`Логгер ${value} не поддерживается`);
+  }
+  return loggerType;
+}
+
 export interface AppConfig {
   port: number;
+  logger: LoggerType;
   database: AppConfigDatabase;
 }
 
