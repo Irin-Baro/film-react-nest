@@ -1,48 +1,56 @@
 # FILM!
 
-## Установка
+Афиша кинотеатра: просмотр фильмов и сеансов, бронирование билетов.
 
-### MongoDB
+**Сайт проекта:** http://film-irin-baro.nomorepartiessite.ru
 
-Установите MongoDB скачав дистрибутив с официального сайта или с помощью пакетного менеджера вашей ОС. Также можно воспользоваться Docker (см. ветку `feat/docker`.
+## Запуск в Docker
 
-Выполните скрипт `test/mongodb_initial_stub.js` в консоли `mongo`.
+Нужен установленный Docker с Docker Compose.
 
-### Бэкенд
+1. Создайте файл `.env` в корне проекта из примера `.env.example`:
 
-Перейдите в папку с исходным кодом бэкенда
+   ```bash
+   cp .env.example .env
+   ```
 
-`cd backend`
+   Значения `DATABASE_PASSWORD` и `POSTGRES_PASSWORD` должны совпадать.
 
-Установите зависимости (точно такие же, как в package-lock.json) помощью команд
+2. Соберите и запустите контейнеры:
 
-`npm ci` или `yarn install --frozen-lockfile`
+   ```bash
+   docker compose up -d --build
+   ```
 
-Создайте `.env` файл из примера `.env.example`, в нём укажите:
+3. Откройте pgAdmin по адресу http://localhost:8080. Логин и пароль - `PGADMIN_DEFAULT_EMAIL` и `PGADMIN_DEFAULT_PASSWORD` из `.env`. Добавьте сервер: хост `database`, порт `5432`, база, пользователь и пароль - `POSTGRES_DB`, `POSTGRES_USER` и `POSTGRES_PASSWORD` из `.env`.
 
-* `DATABASE_DRIVER` - тип драйвера СУБД - в нашем случае это `mongodb` 
-* `DATABASE_URL` - адрес СУБД MongoDB, например `mongodb://127.0.0.1:27017/practicum`.  
+4. Выполните в базе `prac` SQL-файлы из папки `backend/test` по порядку: `prac.init.sql` (без команды `create database`, база уже создана), `prac.films.sql`, `prac.shedules.sql`.
 
-MongoDB должна быть установлена и запущена.
+Приложение откроется по адресу http://localhost.
 
-Запустите бэкенд:
+## Запуск бэкенда без Docker
 
-`npm start:debug`
-
-Для проверки запустите API-сценарии ниже.
-
-
-
-
-
-## Проверка API
-
-Запустите backend и тестовую базу, затем в отдельной папке выполните:
+Нужны Node.js 22 и запущенный PostgreSQL с базой `prac`, заполненной SQL-файлами из `backend/test`.
 
 ```bash
-git clone --branch sprint-15-mongo-v1 --depth 1 https://git.sourcecraft.dev/practicum/tests-back-to-the-film.git
-cd tests-back-to-the-film
-BASE_URL=http://localhost:3000/api/afisha/ bash api/run.sh
+cd backend
+npm ci
+cp .env.example .env
+npm run start:debug
 ```
 
-Нужен Node.js 18 или новее. Проверки изменяют данные: используйте отдельную тестовую базу. Результаты выводятся в консоль и `api/test-results/results.json`.
+В `.env` укажите:
+
+* `DATABASE_DRIVER` - тип СУБД, `postgres`
+* `DATABASE_URL` - адрес базы, например `postgres://localhost:5432/prac`
+* `DATABASE_USERNAME` и `DATABASE_PASSWORD` - пользователь и пароль базы
+* `PORT` - порт бэкенда
+* `LOGGER` - формат логов: `dev`, `json` или `tskv`
+
+## Тесты и линтер
+
+```bash
+cd backend
+npm test
+npm run lint
+```
