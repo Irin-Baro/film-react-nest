@@ -1,0 +1,74 @@
+name: film
+
+services:
+  backend:
+    build: ./backend
+    image: ghcr.io/irin-baro/film-react-nest/backend:latest
+    env_file: .env
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - film
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: ghcr.io/irin-baro/film-react-nest/frontend:latest
+    volumes:
+      - frontend-static:/static
+    networks:
+      - film
+    restart: on-failure
+
+  nginx:
+    build: ./nginx
+    image: ghcr.io/irin-baro/film-react-nest/nginx:latest
+    ports:
+      - '80:80'
+    volumes:
+      - frontend-static:/var/www/html:ro
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+      backend:
+        condition: service_started
+    networks:
+      - film
+    restart: unless-stopped
+
+  database:
+    image: postgres:17-alpine
+    env_file: .env
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - film
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    env_file: .env
+    ports:
+      - '8080:80'
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - film
+    restart: unless-stopped
+
+volumes:
+  frontend-static:
+  postgres-data:
+  pgadmin-data:
+
+networks:
+  film:
